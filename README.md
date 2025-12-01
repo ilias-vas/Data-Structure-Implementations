@@ -1,7 +1,7 @@
 # DSA Implementations
 The following Data Structures & Algorithms have been implemented in C++ as part of the promotion requirements for Ravi's Study Program (RSP):
 - [x] A Linked List.
-- [ ] A Binary Tree.
+- [x] A Binary Tree.
 - [ ] A Graph using an Adjacency List.
 - [ ] Depth First Search using recursion.
 - [ ] Breadth First Search using a while loop. 
