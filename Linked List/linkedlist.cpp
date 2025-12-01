@@ -1,11 +1,12 @@
 #include "linkedlist.hpp"
 #include <iostream>
+#include <stdexcept>
 
 LinkedList::LinkedList() : head(nullptr), tail(nullptr), count(0) {}
+LinkedList::~LinkedList() { clear(); }
 
-void LinkedList::append(int item) {
-    Node* newNode = new Node();
-    newNode->item = item;
+bool LinkedList::append(int item) {
+    Node* newNode = new Node(item);
 
     if (count == 0) {
         head = newNode;
@@ -16,11 +17,11 @@ void LinkedList::append(int item) {
         tail = newNode;
     }
     count += 1;
+    return true;
 }
 
-void LinkedList::prepend(int item) {
-    Node* newNode = new Node();
-    newNode->item = item;
+bool LinkedList::prepend(int item) {
+    Node* newNode = new Node(item);
 
     if (count == 0) { 
         head = newNode;
@@ -32,12 +33,15 @@ void LinkedList::prepend(int item) {
     }
 
     count += 1;
+    return true;
 }
 
-Node* LinkedList::removeEnd() {
-    if (count == 0) { return nullptr; }
+int LinkedList::removeEnd() {
+    if (count == 0) { throw std::out_of_range("index out of range"); }
 
     Node* temp = tail;
+    int val = temp->item;
+
     if (count == 1) {
         head = nullptr;
         tail = nullptr;
@@ -46,13 +50,17 @@ Node* LinkedList::removeEnd() {
         tail->next = nullptr;
         temp->prev = nullptr;
     }
+    delete(temp);
     count -= 1;
-    return temp;
+    return val;
 }
 
-Node* LinkedList::removeFront() {
-    if (count == 0) { return nullptr; }
+int LinkedList::removeFront() {
+    if (count == 0) { throw std::out_of_range("index out of range"); }
+
     Node* temp = head;
+    int val = temp->item;
+
     if (count == 1) {
         head = nullptr;
         tail = nullptr;
@@ -61,36 +69,38 @@ Node* LinkedList::removeFront() {
         temp->next = nullptr;
         head->prev = nullptr;
     }
+    delete(temp);
     count -= 1;
-    return temp;
+    return val;
 }
 
-Node* LinkedList::deleteNode(int index) {
-    if (index < 0 || index >= count) { return nullptr; }
+int LinkedList::deleteNode(int index) {
+    if (index < 0 || index >= count) { throw std::out_of_range("index out of range"); }
     if (index == 0) { return removeFront(); }
-    if (index == count) { return removeEnd(); }
+    if (index == count - 1) { return removeEnd(); }
 
-    Node* temp = get(index);
+    Node* temp = getNode(index);
+    int val = temp->item;
 
     temp->next->prev = temp->prev;
     temp->prev->next = temp->next;
     temp->next = nullptr;
     temp->prev = nullptr;
 
+    delete(temp);
     count -= 1;
-    return temp;
+    return val;
 }
 
 bool LinkedList::insert(int index, int item) {
-    if (index < 0 || index >= count) { return false; }
-    if (index == 0) { prepend(item); }
-    if (index == count) { append(item); }
+    if (index < 0 || index > count) { return false; }
+    if (index == 0) { return prepend(item); }
+    if (index == count) { return append(item); }
 
-    Node* newNode = new Node();
-    newNode->item = item;
+    Node* newNode = new Node(item);
 
-    Node* before = get(index - 1);
-    Node* after = get(index + 1);
+    Node* before = getNode(index - 1);
+    Node* after = getNode(index);
     newNode->prev = before;
     newNode->next = after;
     
@@ -102,11 +112,11 @@ bool LinkedList::insert(int index, int item) {
     return true;
 }
 
-int LinkedList::size() {
+int LinkedList::size() const {
     return count;
 }
 
-void LinkedList::printList() {
+void LinkedList::printList() const {
     auto temp = this->head;
     for (int i = 0; i < count; ++i) {
         std::cout << temp->item << ", ";
@@ -114,8 +124,37 @@ void LinkedList::printList() {
     }
 }
 
-Node* LinkedList::get(int index) {
-    if (index < 0 || index >= count) { return nullptr; }
+int LinkedList::at(int index) const {
+    return getNode(index)->item;
+}
+
+bool LinkedList::contains(int item) const {
+    auto temp = head;
+    for (int i = 0; i < count; i++) {
+        if (temp->item == item) {
+            return true;
+        }
+        temp = temp->next;
+    }
+    return false;
+}
+
+int LinkedList::back() const {
+    if (isEmpty()) { throw std::out_of_range("index out of range"); }
+    return tail->item;
+}
+
+int LinkedList::front() const {
+    if (isEmpty()) { throw std::out_of_range("index out of range"); }
+    return head->item;
+}
+
+bool LinkedList::isEmpty() const {
+    return size() == 0;
+}
+
+LinkedList::Node* LinkedList::getNode(int index) const {
+    if (index < 0 || index >= count) { throw std::out_of_range("index out of range"); }
 
     auto temp = head;
     if (index < count / 2) {
@@ -131,21 +170,13 @@ Node* LinkedList::get(int index) {
     return temp;
 }
 
-bool LinkedList::contains(int item) {
-    auto temp = head;
+void LinkedList::clear() {
     for (int i = 0; i < count; i++) {
-        if (temp->item == item) {
-            return true;
-        }
-        temp = temp->next;
+        auto next = head->next;
+        delete(head);
+        head = next;
     }
-    return false;
-}
-
-int LinkedList::getTailItem() {
-    return tail->item;
-}
-
-int LinkedList::getHeadItem() {
-    return head->item;
+    head = nullptr;
+    tail = nullptr;
+    count = 0;
 }
