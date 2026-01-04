@@ -25,3 +25,46 @@ void Graph::printGraph(std::vector<std::vector<edgenode>>& adj) {
         std::cout << std::endl;
     }
 }
+
+void Graph::bfs(std::vector<std::vector<edgenode>>& adj, int start) {
+    std::vector<bool> visited(adj.size(), false);
+    std::queue<int> q;
+
+    visited[start] = true;
+    q.push(start);
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+
+        std::cout << u << " ";
+
+        for (const auto& edge : adj[u]) {
+            int v = edge.id;
+            if (!visited[v]) {
+                visited[v] = true;
+                q.push(v);
+            }
+        }
+    }
+    std::cout << std::endl;
+}
+
+void Graph::dfs(std::vector<std::vector<edgenode>>& adj, int start) {
+    static std::vector<bool> visited;
+    visited.assign(adj.size(), false);
+
+    std::function<void(int)> dfs_rec = [&](int u) {
+        visited[u] = true;
+        std::cout << u << " ";
+        for (const auto& edge : adj[u]) {
+            int v = edge.id;
+            if (!visited[v]) {
+                dfs_rec(v);
+            }
+        }
+    };
+
+    dfs_rec(start);
+    std::cout << std::endl;
+}

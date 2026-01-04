@@ -12,5 +12,7 @@ class Graph {
 
         void addEdge(std::vector<std::vector<edgenode>>& adj, int u, int v, int wt);
         void printGraph(std::vector<std::vector<edgenode>>& adj);
+        void bfs(std::vector<std::vector<edgenode>>& adj, int start);
+        void dfs(std::vector<std::vector<edgenode>>& adj, int start);
 };
 #endif
