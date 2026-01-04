@@ -3,8 +3,8 @@ The following Data Structures & Algorithms have been implemented in C++ as part 
 - [x] A Linked List.
 - [x] A Binary Tree.
 - [x] A Graph using an Adjacency List.
-- [ ] Depth First Search using recursion.
-- [ ] Breadth First Search using a while loop. 
+- [x] Depth First Search using recursion.
+- [x] Breadth First Search using a while loop. 
 
 # Dependencies
 - C++20 Compiler, the Makefiles here use clang
